@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DataForge | Excel to Database</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="background-glow glow-one"></div><div class="background-glow glow-two"></div>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-icon">D</div><div><h2>DataForge</h2><p>DATABASE STUDIO</p></div></div>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="navigation">
+        <a href="#" class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span>Dashboard</a>
+        <a href="#" class="nav-item" data-page="tables"><span class="nav-icon">▤</span>My Tables</a>
+        <a href="#" class="nav-item" data-page="history"><span class="nav-icon">↻</span>Import History</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><div class="help-icon">✦</div><h3>Need help?</h3><p>Paste cells copied from Excel. The first row becomes your column names.</p><a href="#" id="guideLink">View guide ↗</a></div>
+        <div class="sidebar-footer"><span class="status-dot"></span><span id="sidebarStatus">Checking database...</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumbCurrent">Create Table</strong></div>
+        <div class="topbar-right">
+          <div class="connection-status"><span class="status-dot" id="connectionDot"></span><span id="connectionText">Checking database</span></div>
+          <div class="profile"><div class="profile-avatar">U</div><span>My Workspace</span></div>
+        </div>
+      </header>
+
+      <section id="dashboardPage" class="page">
+        <section class="page-heading">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span>DATA MANAGEMENT</div>
+            <h1>Turn your Excel data<br>into <span>database tables.</span></h1>
+            <p class="page-description">No complicated SQL queries. Paste your spreadsheet, name your table, and let DataForge do the work.</p>
+          </div>
+          <div class="heading-decoration"><div class="decoration-circle circle-one"></div><div class="decoration-circle circle-two"></div><div class="decoration-icon">▤</div></div>
+        </section>
+
+        <section class="import-card">
+          <div class="card-header"><div><div class="step-label"><span>01</span> CREATE NEW TABLE</div><h2>Import your spreadsheet</h2><p>Provide a table name and paste your Excel data below.</p></div><div class="excel-badge"><span class="excel-icon">X</span>EXCEL IMPORT</div></div>
+          <div class="form-section">
+            <label for="tableName">Table name <span class="required">*</span></label>
+            <p class="field-description">Choose a unique name for your new database table.</p>
+            <div class="input-wrapper"><span class="input-icon">▦</span><input type="text" id="tableName" placeholder="e.g. Student_Records"><span class="input-hint">TABLE NAME</span></div>
+          </div>
+          <div class="form-section">
+            <div class="paste-heading"><div><label for="excelData">Spreadsheet data <span class="required">*</span></label><p class="field-description">Copy your cells from Excel and paste them here.</p></div><span class="paste-format">TABULAR DATA</span></div>
+            <div class="textarea-wrapper">
+              <div class="textarea-top"><div class="window-dots"><span></span><span></span><span></span></div><span>PASTE YOUR DATA BELOW</span><span class="paste-symbol">CTRL + V</span></div>
+              <textarea id="excelData" placeholder="Name&#9;Roll_No&#9;Department&#10;Rahul&#9;101&#9;Computer&#10;Priya&#9;102&#9;IT&#10;Amit&#9;103&#9;Computer"></textarea>
+              <div class="textarea-footer"><span>↳ First row will be used as column names</span><span id="dataStats">Excel / TSV format</span></div>
+            </div>
+          </div>
+          <div class="info-banner"><div class="info-icon">i</div><div><strong>Before you create your table</strong><p>Column names must be unique and start with a letter. DataForge adds a unique Record_ID column automatically.</p></div></div>
+          <div id="previewArea" class="preview-area hidden"></div>
+          <div class="card-footer"><p class="footer-note"><span>✦</span>Your data will be organized into a new database table.</p><div class="button-group"><button type="button" class="secondary-button" id="previewButton">Preview Data</button><button type="button" class="create-button" id="createButton"><span>＋</span>Create Table<span class="button-arrow">→</span></button></div></div>
+        </section>
+        <section class="feature-section">
+          <div class="feature-card"><div class="feature-icon blue-icon">▤</div><div><h3>Easy Import</h3><p>Paste data directly from Excel.</p></div></div>
+          <div class="feature-card"><div class="feature-icon purple-icon">⌘</div><div><h3>Automatic Structure</h3><p>Column names are detected automatically.</p></div></div>
+          <div class="feature-card"><div class="feature-icon green-icon">◈</div><div><h3>Database Ready</h3><p>Organize your data into database tables.</p></div></div>
+        </section>
+      </section>
+
+      <section id="tablesPage" class="page hidden">
+        <section class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>YOUR DATABASE</div><h1>My <span>Tables.</span></h1><p class="page-description">View, export, or delete tables created with DataForge.</p></div></section>
+        <section class="content-card"><div class="section-title"><div><h2>Created tables</h2><p>Tables stored in your MySQL database.</p></div><button class="secondary-button" id="refreshTables">↻ Refresh</button></div><div id="tablesList" class="table-list"></div></section>
+        <section id="tableDetails" class="content-card hidden"></section>
+      </section>
+
+      <section id="historyPage" class="page hidden">
+        <section class="page-heading compact-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>ACTIVITY</div><h1>Import <span>History.</span></h1><p class="page-description">Review recent table creation, export, re-import and deletion activity.</p></div></section>
+        <section class="content-card"><div class="section-title"><div><h2>Recent activity</h2><p>Latest 100 actions.</p></div><button class="secondary-button" id="refreshHistory">↻ Refresh</button></div><div id="historyList"></div></section>
+      </section>
+
+      <footer class="main-footer"><span>© 2026 DataForge</span><span>Built for smarter data management.</span></footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <div id="modal" class="modal hidden"><div class="modal-card"><button class="modal-close" id="modalClose">×</button><div id="modalContent"></div></div></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
