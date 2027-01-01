@@ -159,11 +159,16 @@ def health():
         conn = get_connection()
         conn.close()
         return jsonify({"connected": True, "database": DB_NAME})
-    except Error as exc:
-        return (
-            jsonify({"connected": False, "error": str(exc), "database": DB_NAME}),
-            503,
-        )
+    except Error:
+    app.logger.exception("Database health check failed")
+    return (
+        jsonify({
+            "connected": False,
+            "error": "Database connection failed.",
+            "database": DB_NAME,
+        }),
+        503,
+    )
 
 
 @app.post("/api/preview")
@@ -464,8 +469,9 @@ def reimport_table(table_name):
         )
     except (ValueError, Error) as exc:
         return jsonify({"error": str(exc)}), 400
-    except Exception as exc:
-        return jsonify({"error": f"Could not process workbook: {exc}"}), 400
+    except Exception:
+        app.logger.exception("Table creation failed")
+        return jsonify({"error": "An internal server error occurred."}), 500
 
 
 if __name__ == "__main__":
