@@ -12,9 +12,7 @@ def test_quote_identifier_invalid():
 
 
 def test_parse_valid_data():
-    headers, rows = parse_pasted_data(
-        "Name\tAge\nShravan\t21\nRahul\t22"
-    )
+    headers, rows = parse_pasted_data("Name\tAge\nShravan\t21\nRahul\t22")
 
     assert headers == ["Name", "Age"]
     assert len(rows) == 2
@@ -39,4 +37,4 @@ def test_infer_decimal_type():
 
 
 def test_infer_text_type():
-    assert infer_mysql_type(["Apple", "Orange"]) == "TEXT"  
+    assert infer_mysql_type(["Apple", "Orange"]) == "TEXT"

@@ -32,8 +32,7 @@ def get_server_connection():
 
 def get_connection():
     return mysql.connector.connect(
-        host=DB_HOST, port=DB_PORT, user=DB_USER,
-        password=DB_PASSWORD, database=DB_NAME
+        host=DB_HOST, port=DB_PORT, user=DB_USER, password=DB_PASSWORD, database=DB_NAME
     )
 
 
@@ -95,7 +94,9 @@ def parse_pasted_data(raw):
     if len(set(h.lower() for h in headers)) != len(headers):
         raise ValueError("Column names must be unique (ignoring uppercase/lowercase).")
     if any(h.lower() == "record_id" for h in headers):
-        raise ValueError("Record_ID is reserved by DataForge. Please rename that Excel column.")
+        raise ValueError(
+            "Record_ID is reserved by DataForge. Please rename that Excel column."
+        )
     if len(headers) > 100:
         raise ValueError("A maximum of 100 columns is supported.")
     for h in headers:
@@ -110,7 +111,9 @@ def parse_pasted_data(raw):
         if len(row) > len(headers):
             raise ValueError(f"Row {row_number} has more values than the header row.")
         row = row + [""] * (len(headers) - len(row))
-        cleaned.append([value.strip() if isinstance(value, str) else value for value in row])
+        cleaned.append(
+            [value.strip() if isinstance(value, str) else value for value in row]
+        )
 
     if not cleaned:
         raise ValueError("There are no data rows to import.")
@@ -120,7 +123,9 @@ def parse_pasted_data(raw):
 
 
 def infer_mysql_type(values):
-    nonempty = [str(v).strip() for v in values if v is not None and str(v).strip() != ""]
+    nonempty = [
+        str(v).strip() for v in values if v is not None and str(v).strip() != ""
+    ]
     if not nonempty:
         return "TEXT"
     if all(re.fullmatch(r"[-+]?\d+", v) for v in nonempty):
@@ -138,7 +143,7 @@ def record_history(table_name, action, rows_affected):
         cur = conn.cursor()
         cur.execute(
             "INSERT INTO `_dataforge_import_history` (table_name, action, rows_affected) VALUES (%s, %s, %s)",
-            (table_name, action, rows_affected)
+            (table_name, action, rows_affected),
         )
         conn.commit()
         cur.close()
@@ -158,19 +163,24 @@ def health():
         conn.close()
         return jsonify({"connected": True, "database": DB_NAME})
     except Error as exc:
-        return jsonify({"connected": False, "error": str(exc), "database": DB_NAME}), 503
+        return (
+            jsonify({"connected": False, "error": str(exc), "database": DB_NAME}),
+            503,
+        )
 
 
 @app.post("/api/preview")
 def preview():
     try:
         headers, rows = parse_pasted_data(request.json.get("data", ""))
-        return jsonify({
-            "headers": headers,
-            "rows": rows[:100],
-            "total_rows": len(rows),
-            "message": f"Preview ready: {len(rows)} data row(s), {len(headers)} column(s)."
-        })
+        return jsonify(
+            {
+                "headers": headers,
+                "rows": rows[:100],
+                "total_rows": len(rows),
+                "message": f"Preview ready: {len(rows)} data row(s), {len(headers)} column(s).",
+            }
+        )
     except (ValueError, AttributeError) as exc:
         return jsonify({"error": str(exc)}), 400
 
@@ -189,19 +199,36 @@ def create_table():
             cur.execute("SHOW TABLES")
             existing = {row[0].lower() for row in cur.fetchall()}
             if table_name.lower() in existing:
-                return jsonify({"error": f"Table '{table_name}' already exists. Choose another name."}), 409
+                return (
+                    jsonify(
+                        {
+                            "error": f"Table '{table_name}' already exists. Choose another name."
+                        }
+                    ),
+                    409,
+                )
 
-            column_definitions = ["`Record_ID` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY"]
+            column_definitions = [
+                "`Record_ID` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY"
+            ]
             for index, header in enumerate(headers):
                 values = [row[index] for row in rows]
                 mysql_type = infer_mysql_type(values)
-                column_definitions.append(f"{quote_identifier(header)} {mysql_type} NULL")
+                column_definitions.append(
+                    f"{quote_identifier(header)} {mysql_type} NULL"
+                )
 
-            cur.execute(f"CREATE TABLE {quoted_table} ({', '.join(column_definitions)})")
+            cur.execute(
+                f"CREATE TABLE {quoted_table} ({', '.join(column_definitions)})"
+            )
             columns_sql = ", ".join(quote_identifier(h) for h in headers)
             placeholders = ", ".join(["%s"] * len(headers))
-            insert_sql = f"INSERT INTO {quoted_table} ({columns_sql}) VALUES ({placeholders})"
-            normalized = [[None if str(v).strip() == "" else v for v in row] for row in rows]
+            insert_sql = (
+                f"INSERT INTO {quoted_table} ({columns_sql}) VALUES ({placeholders})"
+            )
+            normalized = [
+                [None if str(v).strip() == "" else v for v in row] for row in rows
+            ]
             cur.executemany(insert_sql, normalized)
             conn.commit()
             count = cur.rowcount
@@ -213,12 +240,17 @@ def create_table():
             conn.close()
 
         record_history(table_name, "CREATE", len(rows))
-        return jsonify({
-            "message": f"Table '{table_name}' created successfully.",
-            "table_name": table_name,
-            "rows_inserted": len(rows),
-            "columns": headers
-        }), 201
+        return (
+            jsonify(
+                {
+                    "message": f"Table '{table_name}' created successfully.",
+                    "table_name": table_name,
+                    "rows_inserted": len(rows),
+                    "columns": headers,
+                }
+            ),
+            201,
+        )
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     except Error as exc:
@@ -262,8 +294,24 @@ def get_table(table_name):
         cur.close()
         conn.close()
         # Convert decimals/dates to JSON-friendly strings.
-        safe_rows = [{k: (v.isoformat() if hasattr(v, "isoformat") else str(v) if v is not None and not isinstance(v, (int, float, bool)) else v) for k, v in row.items()} for row in rows]
-        return jsonify({"table_name": table_name, "columns": columns, "rows": safe_rows})
+        safe_rows = [
+            {
+                k: (
+                    v.isoformat()
+                    if hasattr(v, "isoformat")
+                    else (
+                        str(v)
+                        if v is not None and not isinstance(v, (int, float, bool))
+                        else v
+                    )
+                )
+                for k, v in row.items()
+            }
+            for row in rows
+        ]
+        return jsonify(
+            {"table_name": table_name, "columns": columns, "rows": safe_rows}
+        )
     except Error as exc:
         return jsonify({"error": str(exc)}), 404
     except ValueError as exc:
@@ -334,7 +382,7 @@ def export_table(table_name):
             output,
             as_attachment=True,
             download_name=f"{table_name}.xlsx",
-            mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         )
     except (ValueError, Error) as exc:
         return jsonify({"error": str(exc)}), 400
@@ -346,17 +394,34 @@ def reimport_table(table_name):
         qname = quote_identifier(table_name)
         uploaded = request.files.get("file")
         if not uploaded or not uploaded.filename.lower().endswith(".xlsx"):
-            return jsonify({"error": "Choose an .xlsx file exported from DataForge."}), 400
+            return (
+                jsonify({"error": "Choose an .xlsx file exported from DataForge."}),
+                400,
+            )
 
         workbook = load_workbook(uploaded, data_only=True, read_only=True)
         sheet = workbook.active
         data_rows = list(sheet.iter_rows(values_only=True))
         if len(data_rows) < 2:
-            return jsonify({"error": "The Excel file must contain a header and at least one record."}), 400
+            return (
+                jsonify(
+                    {
+                        "error": "The Excel file must contain a header and at least one record."
+                    }
+                ),
+                400,
+            )
 
         headers = [str(h).strip() if h is not None else "" for h in data_rows[0]]
         if "Record_ID" not in headers:
-            return jsonify({"error": "Record_ID column is required. Export the table from DataForge so records can be matched safely."}), 400
+            return (
+                jsonify(
+                    {
+                        "error": "Record_ID column is required. Export the table from DataForge so records can be matched safely."
+                    }
+                ),
+                400,
+            )
 
         conn = get_connection()
         try:
@@ -364,10 +429,19 @@ def reimport_table(table_name):
             cur.execute(f"SHOW COLUMNS FROM {qname}")
             db_columns = [r[0] for r in cur.fetchall()]
             if headers != db_columns:
-                return jsonify({"error": "Excel columns/order do not match the database table. Do not rename, remove, or reorder columns."}), 400
+                return (
+                    jsonify(
+                        {
+                            "error": "Excel columns/order do not match the database table. Do not rename, remove, or reorder columns."
+                        }
+                    ),
+                    400,
+                )
 
             update_columns = [h for h in headers if h != "Record_ID"]
-            set_clause = ", ".join(f"{quote_identifier(h)} = %s" for h in update_columns)
+            set_clause = ", ".join(
+                f"{quote_identifier(h)} = %s" for h in update_columns
+            )
             update_sql = f"UPDATE {qname} SET {set_clause} WHERE `Record_ID` = %s"
             updates = 0
             for row in data_rows[1:]:
@@ -385,7 +459,12 @@ def reimport_table(table_name):
             conn.close()
 
         record_history(table_name, "RE-IMPORT", updates)
-        return jsonify({"message": f"Re-import complete. {updates} record(s) updated.", "updated": updates})
+        return jsonify(
+            {
+                "message": f"Re-import complete. {updates} record(s) updated.",
+                "updated": updates,
+            }
+        )
     except (ValueError, Error) as exc:
         return jsonify({"error": str(exc)}), 400
     except Exception as exc:
@@ -398,7 +477,9 @@ if __name__ == "__main__":
         print(f"DataForge database '{DB_NAME}' is ready.")
     except Error as exc:
         print("\nCould not connect to MySQL.")
-        print("Check that MySQL Server is running and your .env credentials are correct.")
+        print(
+            "Check that MySQL Server is running and your .env credentials are correct."
+        )
         print(f"Details: {exc}")
         raise SystemExit(1)
     app.run(host="127.0.0.1", port=5000, debug=True)
