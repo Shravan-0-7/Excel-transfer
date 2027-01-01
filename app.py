@@ -1,15 +1,12 @@
+import csv
+import io
 import os
 import re
-import io
-import csv
-import json
-from datetime import datetime
-from functools import wraps
 
 import mysql.connector
-from mysql.connector import Error
-from flask import Flask, render_template, request, jsonify, send_file
 from dotenv import load_dotenv
+from flask import Flask, jsonify, render_template, request, send_file
+from mysql.connector import Error
 from openpyxl import Workbook, load_workbook
 
 load_dotenv()

@@ -1,5 +1,6 @@
 import pytest
-from app import parse_pasted_data, quote_identifier, infer_mysql_type
+
+from app import infer_mysql_type, parse_pasted_data, quote_identifier
 
 
 def test_quote_identifier_valid():
