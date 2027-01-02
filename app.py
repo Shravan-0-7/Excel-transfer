@@ -102,7 +102,7 @@ def parse_pasted_data(raw):
     if len(headers) > 100:
         raise ValueError("A maximum of 100 columns is supported.")
 
-    for h in headers:
+    for h in headers: #Check headers
         if len(h) > 64 or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", h):
             raise ValueError(
                 f"Invalid column name '{h}'. Use a letter first, "
