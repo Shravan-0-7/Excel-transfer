@@ -70,7 +70,7 @@ def initialize_database(): # Establishment of DB
                 rows_affected INT NOT NULL DEFAULT 0,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
-        """)
+        """) # Table Create
         conn.commit()
         cur.close()
     finally:
