@@ -9,11 +9,7 @@ from flask import Flask, jsonify, render_template, request, send_file
 from mysql.connector import Error
 from openpyxl import Workbook, load_workbook
 
-
-
-
-#Load dotenv
-load_dotenv()
+load_dotenv()  #Load dotenv
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 15 * 1024 * 1024
