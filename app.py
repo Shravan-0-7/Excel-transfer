@@ -27,7 +27,7 @@ def get_server_connection(): # Get Server connection established
     )
 
 
-def get_connection():
+def get_connection(): # Get Database Info
     return mysql.connector.connect(
         host=DB_HOST,
         port=DB_PORT,
