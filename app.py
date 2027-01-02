@@ -47,7 +47,7 @@ def quote_identifier(identifier): # Validation
     return f"`{identifier}`"
 
 
-def initialize_database():
+def initialize_database(): # Establishment of DB
     conn = get_server_connection()
     try:
         cur = conn.cursor()
