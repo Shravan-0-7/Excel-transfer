@@ -15,10 +15,10 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 15 * 1024 * 1024
 
 DB_HOST = os.getenv("DB_HOST", "localhost")
-DB_PORT = int(os.getenv("DB_PORT", "3306"))
-DB_USER = os.getenv("DB_USER", "root")
-DB_PASSWORD = os.getenv("DB_PASSWORD", "")
-DB_NAME = os.getenv("DB_NAME", "dataforge_db")
+DB_PORT = int(os.getenv("DB_PORT", "3306")) # Select port number 3306
+DB_USER = os.getenv("DB_USER", "root")# Give DB username
+DB_PASSWORD = os.getenv("DB_PASSWORD", "") # Give DB Password
+DB_NAME = os.getenv("DB_NAME", "dataforge_db") #Give DB Name
 
 
 def get_server_connection():
