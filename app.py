@@ -144,7 +144,7 @@ def infer_mysql_type(values):
     return "TEXT"
 
 
-def record_history(table_name, action, rows_affected):
+def record_history(table_name, action, rows_affected): #record history
     conn = get_connection()
     try:
         cur = conn.cursor()
