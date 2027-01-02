@@ -203,7 +203,7 @@ def preview():
         return jsonify({"error": str(exc)}), 400
 
 
-@app.post("/api/tables")
+@app.post("/api/tables") #API for Tables
 def create_table():
     payload = request.get_json(silent=True) or {}
     table_name = (payload.get("table_name") or "").strip()
@@ -279,7 +279,7 @@ def create_table():
                 }
             ),
             201,
-        )
+        ) #Message after the creation of table
 
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
