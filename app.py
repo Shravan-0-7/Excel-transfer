@@ -57,7 +57,7 @@ def initialize_database(): # Establishment of DB
         )
         cur.close()
     finally:
-        conn.close()
+        conn.close() # Connection close
 
     conn = get_connection()
     try:
