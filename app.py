@@ -159,7 +159,7 @@ def record_history(table_name, action, rows_affected): #record history
         conn.close()
 
 
-@app.route("/")
+@app.route("/") #API to start Front end
 def index():
     return render_template("index.html")
 
