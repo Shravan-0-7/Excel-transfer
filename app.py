@@ -37,7 +37,7 @@ def get_connection(): # Get Database Info
     )
 
 
-def quote_identifier(identifier):
+def quote_identifier(identifier): # Validation
     # Only identifiers matching this conservative pattern are accepted.
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", identifier or ""):
         raise ValueError(
