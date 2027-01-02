@@ -279,7 +279,7 @@ def create_table():
                 }
             ),
             201,
-        )
+        ) #Message after the creation of table
 
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
