@@ -21,7 +21,7 @@ DB_PASSWORD = os.getenv("DB_PASSWORD", "") # Give DB Password
 DB_NAME = os.getenv("DB_NAME", "dataforge_db") #Give DB Name
 
 
-def get_server_connection():
+def get_server_connection(): # Get Server connection established
     return mysql.connector.connect(
         host=DB_HOST, port=DB_PORT, user=DB_USER, password=DB_PASSWORD
     )
